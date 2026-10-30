@@ -238,6 +238,8 @@ variable "cert_manager_configuration" {
     This should have the limited access as found in the cert-manager documentation.
     https://cert-manager.io/docs/configuration/acme/dns01/route53/#iam-user-with-long-term-access-key
     This is required when the cert_use_strategy variable is "rancher".
+    Note: acme_server_url in this object has no effect and is kept for backwards compatibility. Use the top level
+    acme_server_url variable instead; it is the single source for the ACME endpoint of every cert strategy.
   EOT
   default     = null
   sensitive   = true
@@ -277,10 +279,15 @@ variable "rancher_helm_chart_values" {
   default     = {}
   sensitive   = true
 }
-variable "acme_server_url" {
+variable "acme_environment" {
   type        = string
   description = <<-EOT
-    The acme_server_url to use when generating TLS certs with Let's Encrypt.
+    The Let's Encrypt environment used when generating TLS certs: "staging" or "production".
+    The ACME directory URL is derived from it. Rancher's chart only supports these two environments.
   EOT
-  default     = "https://acme-v02.api.letsencrypt.org/directory"
+  default     = "production"
+  validation {
+    condition     = contains(["staging", "production"], var.acme_environment)
+    error_message = "Must be either 'staging' or 'production'."
+  }
 }

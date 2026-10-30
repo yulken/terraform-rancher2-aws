@@ -38,6 +38,19 @@ variable "acme_server_url" {
   EOT
   default     = "https://acme-v02.api.letsencrypt.org/directory"
 }
+variable "acme_environment" {
+  type        = string
+  description = <<-EOT
+    The Rancher chart's ACME environment ("staging" or "production"). It is derived from acme_server_url by the
+    root module and passed down, because the chart can only express those two endpoints. It is unused when the
+    ingress certificate is not issued by the chart's letsEncrypt Issuer.
+  EOT
+  default     = "production"
+  validation {
+    condition     = contains(["staging", "production"], var.acme_environment)
+    error_message = "Must be either 'staging' or 'production'."
+  }
+}
 variable "rancher_version" {
   type        = string
   description = <<-EOT

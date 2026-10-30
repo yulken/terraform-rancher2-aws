@@ -114,3 +114,15 @@ variable "acme_server_url" {
   EOT
   default     = "https://acme-v02.api.letsencrypt.org/directory"
 }
+variable "acme_environment" {
+  type        = string
+  description = <<-EOT
+    The Rancher chart's ACME environment ("staging" or "production"), derived from acme_server_url by the root
+    module. The chart's own Issuer and account key name come from it, so it cannot express a custom ACME server.
+  EOT
+  default     = "production"
+  validation {
+    condition     = contains(["staging", "production"], var.acme_environment)
+    error_message = "Must be either 'staging' or 'production'."
+  }
+}

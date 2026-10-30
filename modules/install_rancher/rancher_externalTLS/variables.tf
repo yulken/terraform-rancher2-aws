@@ -92,3 +92,25 @@ variable "private_key" {
     The base64 encoded pem encoded contents of the private key to use with Rancher's TLS cert.
   EOT
 }
+# tflint-ignore: terraform_unused_declarations
+variable "acme_server_url" {
+  type        = string
+  description = <<-EOT
+    The ACME server url used to issue the certs. It is part of the shared install inputs and is projected onto the
+    chart's letsEncrypt.environment by the root module; this template does not issue certificates itself.
+  EOT
+  default     = "https://acme-v02.api.letsencrypt.org/directory"
+}
+variable "acme_environment" {
+  type        = string
+  description = <<-EOT
+    The Rancher chart's ACME environment ("staging" or "production"), derived from acme_server_url by the root
+    module. It is only used when the helm values switch ingress.tls.source to letsEncrypt, which makes the chart's
+    Issuer, rather than this module's certificate, the owner of tls-rancher-ingress.
+  EOT
+  default     = "production"
+  validation {
+    condition     = contains(["staging", "production"], var.acme_environment)
+    error_message = "Must be either 'staging' or 'production'."
+  }
+}

@@ -26,11 +26,17 @@ locals {
     "agentTLSMode"           = "strict"
     "additionalTrustedCAs"   = "true"
   }
-  helm_chart_values = coalesce( # using coalesce like this essentially gives us a switch function
+  helm_chart_values_base = coalesce( # using coalesce like this essentially gives us a switch function
     (local.helm_chart_use_strategy == "default" ? local.default_hc_values : null),
     (local.helm_chart_use_strategy == "merge" ? merge(local.default_hc_values, local.rancher_helm_chart_values) : null),
     (local.helm_chart_use_strategy == "provide" ? local.rancher_helm_chart_values : null),
   ) # WARNING! helm_chart_use_strategy is required and must be "default", "merge", or "provide", if the strategy isn't found, the coalesce will fail
+  helm_chart_values = (
+    local.helm_chart_use_strategy != "provide" &&
+    try(local.helm_chart_values_base["ingress.tls.source"], "secret") == "letsEncrypt"
+    ? merge(local.helm_chart_values_base, { "letsEncrypt.environment" = var.acme_environment })
+    : local.helm_chart_values_base
+  )
   default_admin_password = "admin"
   bootstrap_password     = (local.helm_chart_values["bootstrapPassword"] != "" ? local.helm_chart_values["bootstrapPassword"] : local.default_admin_password)
 }

@@ -24,7 +24,6 @@ locals {
     "ingress.tls.source"                                  = "letsEncrypt"
     "tls"                                                 = "ingress"
     "letsEncrypt.ingress.class"                           = (local.rke2_minor >= 36 ? "traefik" : "nginx")
-    "letsEncrypt.environment"                             = "production"
     "letsEncrypt.email"                                   = local.email
     "certmanager.version"                                 = local.cert_manager_version
     "agentTLSMode"                                        = "strict"
@@ -32,11 +31,17 @@ locals {
     "additionalTrustedCAs"                                = "true"
     "ingress.extraAnnotations.cert-manager\\.io\\/issuer" = "rancher"
   }
-  helm_chart_values = tomap(coalesce( # using coalesce like this essentially gives us a switch function
+  helm_chart_values_base = tomap(coalesce( # using coalesce like this essentially gives us a switch function
     (local.helm_chart_use_strategy == "merge" ? merge(local.default_hc_values, local.rancher_helm_chart_values) : null),
     (local.helm_chart_use_strategy == "default" ? local.default_hc_values : null),
     (local.helm_chart_use_strategy == "provide" ? local.rancher_helm_chart_values : null),
   )) # WARNING! Some config is necessary, if the result is an empty string the coalesce will fail
+  helm_chart_values = (
+    local.helm_chart_use_strategy != "provide" &&
+    try(local.helm_chart_values_base["ingress.tls.source"], "letsEncrypt") == "letsEncrypt"
+    ? merge(local.helm_chart_values_base, { "letsEncrypt.environment" = var.acme_environment })
+    : local.helm_chart_values_base
+  )
   default_admin_password = "admin"
   bootstrap_password     = (local.helm_chart_values["bootstrapPassword"] != "" ? local.helm_chart_values["bootstrapPassword"] : local.default_admin_password)
   zone_id                = var.zone_id

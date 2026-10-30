@@ -62,7 +62,22 @@ locals {
   rancher_helm_chart_use_strategy = var.rancher_helm_chart_use_strategy
   install_rancher                 = var.install_rancher
   bootstrap_rancher               = var.bootstrap_rancher
-  acme_server_url                 = var.acme_server_url
+  acme_environment                = var.acme_environment
+  acme_le_directory = {
+    staging    = "https://acme-staging-v02.api.letsencrypt.org/directory"
+    production = "https://acme-v02.api.letsencrypt.org/directory"
+  }
+  acme_server_url = local.acme_le_directory[local.acme_environment]
+  effective_tls_source = (
+    local.rancher_helm_chart_use_strategy == "provide" ?
+    try(local.rancher_helm_chart_values["ingress.tls.source"], "") :
+    try(local.rancher_helm_chart_values["ingress.tls.source"], local.externalTLS ? "secret" : "letsEncrypt")
+  )
+  effective_letsencrypt_environment = (
+    local.rancher_helm_chart_use_strategy == "provide" ?
+    try(local.rancher_helm_chart_values["letsEncrypt.environment"], "production") : # chart default when the key is absent
+    local.acme_environment
+  )
 }
 
 resource "terraform_data" "input_validation" {
@@ -94,6 +109,35 @@ resource "terraform_data" "input_validation" {
       condition     = local.cert_use_strategy != "supply" || (local.tls_private_key != null && local.tls_private_key != "")
       error_message = "tls_private_key must not be null or empty when using supply strategy for certs"
     }
+    precondition {
+      condition = !(
+        local.cert_use_strategy == "module" &&
+        (
+          (local.tls_public_cert != null && local.tls_public_cert != "") ||
+          (local.tls_private_key != null && local.tls_private_key != "") ||
+          (local.tls_public_chain != null && local.tls_public_chain != "")
+        )
+      )
+      error_message = "tls_public_cert, tls_private_key and tls_public_chain are ignored when cert_use_strategy is \"module\"; use cert_use_strategy = \"supply\" to use them, or unset them"
+    }
+    precondition {
+      condition = (
+        local.effective_tls_source != "letsEncrypt" ||
+        local.effective_letsencrypt_environment == local.acme_environment
+      )
+      error_message = "letsEncrypt.environment contradicts acme_environment: with rancher_helm_chart_use_strategy=\"provide\" the module cannot reconcile the two, so both must be the same (staging or production)"
+    }
+  }
+}
+
+# Not an error: with an external certificate the module supplies tls-rancher-ingress and tls-ca itself, so turning
+# on the chart's letsEncrypt Issuer makes the module's certificate a bootstrap artefact and cert-manager the owner
+# of the ingress secret. That is a supported layout, but the operator must know that tls-ca, not the module's
+# certificate, is what strict agents pin.
+check "external_tls_with_letsencrypt" {
+  assert {
+    condition     = !(local.externalTLS && local.effective_tls_source == "letsEncrypt")
+    error_message = "cert_use_strategy is \"module\" or \"supply\" while ingress.tls.source is letsEncrypt: the Rancher chart's cert-manager Issuer will take over tls-rancher-ingress and renew it, so the certificate written by the module is only used for bootstrap. The trust bundle from the module (tls-ca) is what agentTLSMode=strict agents pin. Use ingress.tls.source=secret to let the module own the certificate."
   }
 }
 
@@ -154,6 +198,7 @@ module "install_rancher" {
   region                          = local.cert_manager_config.aws_region
   email                           = local.cert_manager_config.acme_email
   acme_server_url                 = local.acme_server_url
+  acme_environment                = local.acme_environment
   rancher_version                 = local.rancher_version
   rke2_version                    = local.rke2_version
   rancher_helm_repo               = local.rancher_helm_repo
