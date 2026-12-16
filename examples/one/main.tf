@@ -7,10 +7,6 @@ provider "aws" {
   }
 }
 
-provider "acme" {
-  server_url = local.acme_server_url
-}
-
 provider "github" {}
 provider "kubernetes" {} # make sure you set the env variable KUBE_CONFIG_PATH to local_file_path (file_path variable)
 provider "helm" {}       # make sure you set the env variable KUBE_CONFIG_PATH to local_file_path (file_path variable)
