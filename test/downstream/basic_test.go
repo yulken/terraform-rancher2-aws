@@ -34,7 +34,7 @@ func TestDownstreamBasic(t *testing.T) {
 			"aws_secret_access_key":  secretKey,
 			"aws_session_token":      sessionToken,
 			"aws_region":             f.Region,
-			"acme_server_url":        f.AcmeServerURL,
+			"acme_environment":       f.AcmeEnvironment,
 			"downstream_node_config": "all-in-one-dev-node-config",
 		},
 		// Environment variables to set when running Terraform

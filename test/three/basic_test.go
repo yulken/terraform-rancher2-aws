@@ -26,15 +26,15 @@ func TestThreeBasic(t *testing.T) {
 		TerraformDir: f.ExampleDir,
 		// Variables to pass to our Terraform code using -var options
 		Vars: map[string]any{
-			"identifier":      f.ID,
-			"owner":           f.Owner,
-			"key_name":        f.KeyPair.Name,
-			"key":             f.KeyPair.PublicKey,
-			"zone":            os.Getenv("ZONE"),
-			"rke2_version":    f.Rke2Version,
-			"rancher_version": f.RancherVersion,
-			"file_path":       f.TestDir,
-			"acme_server_url": f.AcmeServerURL,
+			"identifier":       f.ID,
+			"owner":            f.Owner,
+			"key_name":         f.KeyPair.Name,
+			"key":              f.KeyPair.PublicKey,
+			"zone":             os.Getenv("ZONE"),
+			"rke2_version":     f.Rke2Version,
+			"rancher_version":  f.RancherVersion,
+			"file_path":        f.TestDir,
+			"acme_environment": f.AcmeEnvironment,
 		},
 		// Environment variables to set when running Terraform
 		EnvVars: map[string]string{

@@ -231,15 +231,12 @@ variable "cert_manager_configuration" {
     aws_region            = string
     aws_session_token     = string
     acme_email            = string
-    acme_server_url       = string
   })
   description = <<-EOT
     The AWS access key information necessary to configure cert-manager.
     This should have the limited access as found in the cert-manager documentation.
     https://cert-manager.io/docs/configuration/acme/dns01/route53/#iam-user-with-long-term-access-key
     This is required when the cert_use_strategy variable is "rancher".
-    Note: acme_server_url in this object has no effect and is kept for backwards compatibility. Use the top level
-    acme_server_url variable instead; it is the single source for the ACME endpoint of every cert strategy.
   EOT
   default     = null
   sensitive   = true

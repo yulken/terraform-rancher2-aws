@@ -51,13 +51,13 @@ variable "file_path" {
   EOT
   default     = "./rke2"
 }
-variable "acme_server_url" {
+variable "acme_environment" {
   type        = string
   description = <<-EOT
-    The ACME server URL to use for cert-manager.
+    The Let's Encrypt environment for cert-manager: "staging" or "production".
     This is useful for using the Let's Encrypt staging server for testing.
   EOT
-  default     = "https://acme-staging-v02.api.letsencrypt.org/directory"
+  default     = "staging"
 }
 variable "runner_ip" {
   type        = string

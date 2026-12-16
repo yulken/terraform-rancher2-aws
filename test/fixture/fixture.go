@@ -380,7 +380,7 @@ type Fixture struct {
 	ID              string
 	Region          string
 	Owner           string
-	AcmeServerURL   string
+	AcmeEnvironment string
 	RepoRoot        string
 	ExampleDir      string
 	TestDir         string
@@ -397,7 +397,7 @@ func NewFixture(t *testing.T, directory string) *Fixture {
 	id := test.GetID()
 	region := test.GetRegion()
 	owner := "terraform-ci@suse.com"
-	acmeServerURL := test.SetAcmeServer(t)
+	acmeEnvironment := test.SetAcmeEnvironment(t)
 
 	repoRoot, err := filepath.Abs(test.GetRepoRoot(t.Context(), t))
 	if err != nil {
@@ -469,7 +469,7 @@ func NewFixture(t *testing.T, directory string) *Fixture {
 		ID:              id,
 		Region:          region,
 		Owner:           owner,
-		AcmeServerURL:   acmeServerURL,
+		AcmeEnvironment: acmeEnvironment,
 		RepoRoot:        repoRoot,
 		ExampleDir:      exampleDir,
 		TestDir:         testDir,

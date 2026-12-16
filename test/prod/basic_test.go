@@ -35,7 +35,7 @@ func TestProdBasic(t *testing.T) {
 			"aws_secret_access_key": secretKey,
 			"aws_session_token":     sessionToken,
 			"aws_region":            f.Region,
-			"acme_server_url":       f.AcmeServerURL,
+			"acme_environment":      f.AcmeEnvironment,
 		},
 		// Environment variables to set when running Terraform
 		EnvVars: map[string]string{

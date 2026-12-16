@@ -34,7 +34,6 @@ locals {
     aws_region            = ""
     aws_session_token     = ""
     acme_email            = ""
-    acme_server_url       = ""
   } : local.cert_manager_configuration)
   tls_public_cert  = var.tls_public_cert
   tls_public_chain = var.tls_public_chain

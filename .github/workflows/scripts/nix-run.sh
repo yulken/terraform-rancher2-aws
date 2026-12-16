@@ -63,7 +63,7 @@ NIX_ARGS=(
   "--keep" "AWS_DEFAULT_REGION"
   "--keep" "IDENTIFIER"
   "--keep" "ZONE"
-  "--keep" "ACME_SERVER_URL"
+  "--keep" "ACME_ENVIRONMENT"
 )
 
 if [ -n "${GITHUB_TOKEN:-}" ]; then

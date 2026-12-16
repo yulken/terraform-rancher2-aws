@@ -28,14 +28,14 @@ func GetRetryableTerraformErrors() map[string]string {
 	}
 }
 
-// SetAcmeServer sets the ACME server URL environment variable if not already set.
-func SetAcmeServer(t *testing.T) string {
-	acmeserver := os.Getenv("ACME_SERVER_URL")
-	if acmeserver == "" {
-		t.Setenv("ACME_SERVER_URL", "https://acme-staging-v02.api.letsencrypt.org/directory")
-		acmeserver = "https://acme-staging-v02.api.letsencrypt.org/directory"
+// SetAcmeEnvironment sets the ACME environment variable if not already set. Tests default to staging.
+func SetAcmeEnvironment(t *testing.T) string {
+	acmeenvironment := os.Getenv("ACME_ENVIRONMENT")
+	if acmeenvironment == "" {
+		t.Setenv("ACME_ENVIRONMENT", "staging")
+		acmeenvironment = "staging"
 	}
-	return acmeserver
+	return acmeenvironment
 }
 
 // GetRegion retrieves the AWS region from environment variables, defaulting to us-west-2.

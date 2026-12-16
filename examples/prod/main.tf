@@ -7,10 +7,6 @@ provider "aws" {
   }
 }
 
-provider "acme" {
-  server_url = local.acme_server_url
-}
-
 provider "github" {}
 provider "kubernetes" {} # make sure you set the env variable KUBE_CONFIG_PATH to local_file_path (file_path variable)
 provider "helm" {}       # make sure you set the env variable KUBE_CONFIG_PATH to local_file_path (file_path variable)
@@ -22,13 +18,11 @@ locals {
   project_name = "tf-${substr(md5(join("-", [local.example, local.identifier])), 0, 5)}"
   username     = local.project_name
   # since domains can't be tagged all domains need to have the identifier in them for cleanup
-  domain   = lower("${local.project_name}-${local.identifier}")
-  email    = var.email
-  zone     = var.zone
-  key_name = var.key_name
-  key      = var.key
-  # "https://acme-staging-v02.api.letsencrypt.org/directory" # "https://acme-v02.api.letsencrypt.org/directory"
-  acme_server_url      = var.acme_server_url
+  domain               = lower("${local.project_name}-${local.identifier}")
+  email                = var.email
+  zone                 = var.zone
+  key_name             = var.key_name
+  key                  = var.key
   owner                = var.owner
   rke2_version         = var.rke2_version
   rke2_minor           = tonumber(split(".", local.rke2_version)[1])
@@ -60,7 +54,6 @@ locals {
     aws_session_token     = var.aws_session_token
     aws_region            = var.aws_region
     acme_email            = local.email
-    acme_server_url       = local.acme_server_url
   }
 }
 
@@ -162,7 +155,7 @@ module "rancher" {
   cert_manager_configuration = local.cert_manager_config
   rancher_version            = local.rancher_version
   rancher_helm_chart_values  = local.helm_chart_values
-  acme_server_url            = local.acme_server_url
+  acme_environment           = var.acme_environment
 }
 
 provider "rancher2" {

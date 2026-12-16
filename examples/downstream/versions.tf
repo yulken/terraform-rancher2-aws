@@ -25,10 +25,6 @@ terraform {
       source  = "hashicorp/tls"
       version = ">= 4.0"
     }
-    acme = {
-      source  = "vancluever/acme"
-      version = ">= 2.0"
-    }
     cloudinit = {
       source  = "hashicorp/cloudinit"
       version = ">= 2.3.3"

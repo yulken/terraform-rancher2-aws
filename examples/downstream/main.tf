@@ -7,10 +7,6 @@ provider "aws" {
   }
 }
 
-provider "acme" {
-  server_url = local.acme_server_url
-}
-
 provider "github" {}
 provider "kubernetes" {} # make sure you set the env variable KUBE_CONFIG_PATH to local_file_path (file_path variable)
 provider "helm" {}       # make sure you set the env variable KUBE_CONFIG_PATH to local_file_path (file_path variable)
@@ -22,13 +18,11 @@ locals {
   project_name = "tf-${substr(md5(join("-", [local.example, local.identifier])), 0, 5)}"
   username     = local.project_name
   # since domains can't be tagged all domains need to have the identifier in them for cleanup
-  domain       = lower("${local.project_name}-${local.identifier}")
-  zone         = var.zone
-  rancher_fqdn = "${local.domain}.${local.zone}"
-  key_name     = var.key_name
-  key          = var.key
-  # "https://acme-staging-v02.api.letsencrypt.org/directory" or "https://acme-v02.api.letsencrypt.org/directory"
-  acme_server_url       = var.acme_server_url
+  domain                = lower("${local.project_name}-${local.identifier}")
+  zone                  = var.zone
+  rancher_fqdn          = "${local.domain}.${local.zone}"
+  key_name              = var.key_name
+  key                   = var.key
   owner                 = var.owner
   rke2_version          = var.rke2_version
   local_file_path       = var.file_path
@@ -170,7 +164,7 @@ module "rancher" {
   rancher_helm_chart_use_strategy = "merge"
   rancher_helm_repo               = "https://releases.rancher.com/server-charts"
   rancher_helm_chart_values       = local.helm_chart_values
-  acme_server_url                 = local.acme_server_url
+  acme_environment                = var.acme_environment
 }
 
 module "rke2_image" {
